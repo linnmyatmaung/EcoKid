@@ -15,6 +15,7 @@ import JourneyTimeline from "@/components/JourneyTimeline";
 import Confetti from "@/components/Confetti";
 import { getItem } from "@/lib/ecoKidMap";
 import { addDiscovery, getHistory } from "@/lib/storage";
+import { generateVideoForItem } from "@/lib/video-generation.server";
 
 export const Route = createFileRoute("/result/$id")({
   head: ({ params }) => {
@@ -42,6 +43,7 @@ function ResultPage() {
   const [saved, setSaved] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [isNew, setIsNew] = useState(false);
+  const [resolvedVideoUrl, setResolvedVideoUrl] = useState(item?.video ?? null);
 
   useEffect(() => {
     if (!item) return;
@@ -53,6 +55,33 @@ function ResultPage() {
     setSaved(true);
     addDiscovery(id);
   }, [id, item]);
+
+  useEffect(() => {
+    if (!item) {
+      setResolvedVideoUrl(null);
+      return;
+    }
+
+    if (item.video) {
+      setResolvedVideoUrl(item.video);
+      return;
+    }
+
+    let active = true;
+
+    generateVideoForItem({ id: item.id })
+      .then((result) => {
+        if (!active) return;
+        setResolvedVideoUrl(result?.videoUrl || null);
+      })
+      .catch(() => {
+        if (active) setResolvedVideoUrl(null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [item]);
 
   const handleSave = useCallback(() => {
     if (!item) return;
@@ -177,7 +206,7 @@ function ResultPage() {
           className="space-y-3"
         >
           <h2 className="text-lg font-extrabold">🎬 Watch &amp; Learn</h2>
-          <VideoPlayer src={item.video} />
+          <VideoPlayer src={resolvedVideoUrl ?? item.video ?? undefined} />
         </motion.section>
 
         {/* Timeline */}
