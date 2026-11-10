@@ -1,10 +1,8 @@
 # EcoKid
 
-## Hackathon Submission Summary
+## Project to get in Code 2 Career Hackathon
 
 - Participant: Linn Myat Maung
-- Participation: Solo
-- Ticket: Remote
 - Project Type: Web Service
 - Project Title: EcoKid — AI-Powered STEM Learning App
 
